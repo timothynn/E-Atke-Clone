@@ -401,7 +401,7 @@ export default function Page() {
                   </button>
                 </th>
               ))}
-              <th />
+              <th><span className="sr-only">{t('details')}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -849,7 +849,7 @@ export default function Page() {
       </header>
       <div className="workspace">
         {drawer && <div className="shade" onClick={() => D("")} />}
-        <aside className={drawer === "left" ? "visible" : ""}>
+        <aside aria-label={t('desk')} className={drawer === "left" ? "visible" : ""}>
           <h4>{t("desk")}</h4>
           {Object.entries(nav).map(([k, Icon]) => (
             <button
@@ -1066,7 +1066,7 @@ export default function Page() {
             </>
           )}
         </main>
-        <aside className={"right " + (drawer === "right" ? "visible" : "")}>
+        <aside aria-label={t('details')} className={"right " + (drawer === "right" ? "visible" : "")}>
           <div className="tabs">
             {[
               "preview",

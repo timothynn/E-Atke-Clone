@@ -6,6 +6,8 @@ const b = await chromium.launch({ channel: "chrome" });
 const db = new PrismaClient();
 try {
   const p = await b.newPage({ baseURL: process.env.APP_ORIGIN });
+  assert.equal((await p.request.get('/api/export/xdomea')).status(),403);
+  assert.equal((await p.request.get('/api/session/callback?code=invalid&state=invalid')).status(),400);
   await p.goto("/");
   await p.fill("#username", "officer");
   await p.fill("#password", process.env.KEY_PASSWORD);

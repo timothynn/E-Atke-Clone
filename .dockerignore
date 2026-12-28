@@ -1,0 +1,10 @@
+*
+!app/
+!messages/
+!prisma/
+!*.ts
+!*.json
+!postcss.config.mjs
+!Dockerfile
+!ci/
+next-env.d.ts
