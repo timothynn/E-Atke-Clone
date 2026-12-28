@@ -27,7 +27,6 @@ DEMO_MODE=true node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3318 &
 app=$!
 waitfor http://127.0.0.1:3318/
 npm test
-pwsh -File validate.ps1 "$work/export.xml"
 kill "$app"
 wait "$app" || true
 export OIDC_ISSUER=http://127.0.0.1:18080/realms/akte
@@ -38,4 +37,5 @@ node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3319 &
 app=$!
 waitfor "$APP_ORIGIN"
 node ci/provider.mjs
+pwsh -File validate.ps1 "$work/export.xml"
 

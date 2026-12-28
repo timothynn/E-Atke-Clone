@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$File)
 $ErrorActionPreference='Stop'
-$zip=Join-Path $env:TEMP 'xd3.zip'
+$zip=Join-Path ([IO.Path]::GetTempPath()) 'xd3.zip'
 if(!(Test-Path $zip)){Invoke-WebRequest 'https://www.xrepository.de/api/xrepository/urn:xoev-de:xdomea:kosit:standard:xdomea_3.0.0:xmlschema' -OutFile $zip}
 if((Get-FileHash $zip).Hash -ne 'CE1E6618D3AE883CBEDE9F8560C4F3B25A3DB0F3926FFB6A761DF26BF3C0B5FC'){throw 'Unexpected schema archive'}
 $dir=Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
