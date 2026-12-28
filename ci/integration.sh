@@ -16,7 +16,7 @@ cleanup(){
 trap cleanup EXIT
 node ci/realm.mjs
 docker run --name "pg-$$" -d -p 127.0.0.1:15432:5432 -e POSTGRES_PASSWORD="$pg" postgres:17
-docker run --name "s3-$$" -d -p 127.0.0.1:19000:9000 -e MINIO_ROOT_USER="$AWS_ACCESS_KEY_ID" -e MINIO_ROOT_PASSWORD="$AWS_SECRET_ACCESS_KEY" quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z server /data
+docker run --name "s3-$$" -d -p 127.0.0.1:19000:9000 -e MINIO_ROOT_USER="$AWS_ACCESS_KEY_ID" -e MINIO_ROOT_PASSWORD="$AWS_SECRET_ACCESS_KEY" elestio/minio@sha256:25348a257f1ece1b192f25f6cd9854618fa86422ac87b494b5d4e629c556d4bd server /data
 docker run --name "kc-$$" -d -p 127.0.0.1:18080:8080 -v "$work/realm.json:/opt/keycloak/data/import/akte-realm.json:ro" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
 waitfor(){ curl --retry 40 --retry-delay 2 --retry-all-errors -fsS "$1" -o /dev/null; }
 waitfor "$S3_ENDPOINT/minio/health/ready"
