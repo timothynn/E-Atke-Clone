@@ -23,6 +23,9 @@ waitfor "$S3_ENDPOINT/minio/health/ready"
 node --input-type=module -e "import {S3Client,CreateBucketCommand} from '@aws-sdk/client-s3';await new S3Client({endpoint:process.env.S3_ENDPOINT,forcePathStyle:true}).send(new CreateBucketCommand({Bucket:'akte'}))"
 npx prisma migrate deploy
 npm run seed
+npm install --prefix "$work" --ignore-scripts axe-core@4.10.3
+printf 'Example' > "$work/sample.txt"
+python3 ci/docx.py
 DEMO_MODE=true node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3318 &
 app=$!
 waitfor http://127.0.0.1:3318/

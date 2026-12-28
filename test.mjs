@@ -33,6 +33,20 @@ try {
   };
   await page.goto("/");
   await l("tbody tr").first().waitFor();
+  if (process.env.WORK) {
+    await page.addScriptTag({
+      path: process.env.WORK + "/node_modules/axe-core/axe.min.js",
+    });
+    const violations = await page.evaluate(async () =>
+      (await window.axe.run()).violations.map((v) => [
+        v.id,
+        v.impact,
+        v.nodes.map((n) => n.target),
+      ]),
+    );
+    console.log("Accessibility", JSON.stringify(violations));
+    assert(!violations.some((v) => ["critical", "serious"].includes(v[1])));
+  }
 
   page.on("response", (r) => {
     if (r.status() >= 400) console.log(r.status(), r.url());
@@ -113,6 +127,51 @@ try {
   draft = (await state()).documents.find((a) => a.title === title);
   assert.equal(draft.processId, processId);
   assert.equal(draft.versions.length, 2);
+  if (process.env.WORK) {
+    for (const ext of ["jpg", "png", "docx", "pdf"]) {
+      const buffer =
+        ext === "pdf"
+          ? await page.pdf()
+          : ext === "docx"
+            ? (await import("node:fs")).readFileSync(
+                process.env.WORK + "/fixture.docx",
+              )
+            : await page.screenshot({ type: ext === "jpg" ? "jpeg" : "png" });
+      await button("New version");
+      await l("input[type=file]").setInputFiles({
+        name: "fixture." + ext,
+        mimeType: "application/octet-stream",
+        buffer,
+      });
+      await l("form .primary").click();
+      await l(".overlay").waitFor({ state: "hidden" });
+      const v = (await state()).documents.find((a) => a.id === draft.id)
+        .versions[0];
+      assert.equal(v.sha256, createHash("sha256").update(buffer).digest("hex"));
+      assert.deepEqual(
+        await (await page.request.get("/api/blob?id=" + v.id)).body(),
+        buffer,
+      );
+      if (ext === "jpg" || ext === "png")
+        await page.waitForFunction(
+          () => document.querySelector("img.preview")?.naturalWidth > 0,
+        );
+      if (ext === "pdf") await l("iframe.preview").waitFor();
+      if (ext === "docx") assert.equal(await l("iframe.preview").count(), 0);
+    }
+    await post(
+      {
+        action: "version",
+        id: draft.id,
+        upload: {
+          name: "bad.png",
+          mimeType: "image/png",
+          buffer: Buffer.from("invalid"),
+        },
+      },
+      400,
+    );
+  }
   await post({
     action: "append",
     activity: "ACTION",

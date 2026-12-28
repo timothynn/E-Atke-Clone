@@ -194,7 +194,7 @@ export default function Page() {
   const alert = error && (
     <div role="alert">
       {t(error)}{" "}
-      <button onClick={() => A("")}>
+      <button aria-label={t("cancel")} onClick={() => A("")}>
         <X />
       </button>
     </div>
@@ -298,6 +298,8 @@ export default function Page() {
             >
               <button
                 className="tiny"
+                aria-label={n.name}
+                aria-expanded={has ? show : undefined}
                 disabled={!has}
                 onClick={() =>
                   E(
@@ -944,7 +946,11 @@ export default function Page() {
                 {search ? t("results") : t(view)}
               </>
             )}
-            <button className="inspect" onClick={() => D("right")}>
+            <button
+              className="inspect"
+              aria-label={t("details")}
+              onClick={() => D("right")}
+            >
               <PanelRight />
             </button>
           </div>
@@ -1013,6 +1019,7 @@ export default function Page() {
                   <label>
                     <SlidersHorizontal />
                     <select
+                      aria-label={t("filter")}
                       value={filter}
                       onChange={(e) => {
                         F(e.target.value);
@@ -1290,10 +1297,10 @@ export default function Page() {
             if (e.key === "Escape") M("");
           }}
         >
-          <section role="dialog" aria-modal="true">
+          <section role="dialog" aria-label={t(modal)} aria-modal="true">
             <h2>
               {t(modal)}
-              <button onClick={() => M("")}>
+              <button aria-label={t("cancel")} onClick={() => M("")}>
                 <X />
               </button>
             </h2>
