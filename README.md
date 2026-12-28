@@ -23,9 +23,11 @@ For an optimized build use `npm run build` then `npm start -- --hostname 127.0.0
 - Select a plan node then use the plus beside a parent to add a child. Each child code extends the parent by one digit. The plus beside the section heading creates a root.
 - Create unfiled documents under Drafts. A selected upload takes precedence over inline text. Only the owner can open a personal draft. Search covers current UTF-8 text, titles and references. Binary files have no OCR or full-text extraction.
 - Closing pauses open work. Reopening restores it. Disposal becomes available on the UTC anniversary of closure plus the retention period. It marks records for review without destroying data.
-- Export includes filed records only. It follows the requested Abgabe XML structure and namespace. Validate against the recipient’s actual XSD and exchange profile before interchange. A signature records an authenticated workflow decision, without a digital certificate.
+- Export includes filed records only. The official XDOMEA 3.0.0 message uses the Abgabe.Abgabe.0401 root. CI validates the download against the XSD. Confirm the recipient's exchange profile separately. A signature records an authenticated workflow decision, without a digital certificate.
 
 ## Deployment configuration
+
+See [deployment instructions](DEPLOY.md) for the container, direct Keycloak login, object storage and schema validation. The following describes the optional bearer gateway setup.
 
 Demo mode allows any visitor to select any demo identity. Keep it on loopback. Set DEMO_MODE=false for a protected deployment. Configure OIDC_ISSUER, OIDC_JWKS and OIDC_AUDIENCE, and put the app behind an authenticating gateway that supplies a verified-email bearer JWT on all requests including downloads. The gateway must strip client-supplied Authorization headers and preserve the public host. Provision users with matching email, role and unit in PostgreSQL. The application verifies the JWT and reads authorization from the database. The gateway owns interactive login and logout.
 

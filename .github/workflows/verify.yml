@@ -16,4 +16,11 @@ jobs:
       - run: npm run build
       - run: bash ci/integration.sh
       - run: npm audit --omit=dev --audit-level=high
+      - name: Check container startup and closed demo access
+        run: |
+          docker build -t records:test .
+          docker run -d --name records-test -p 127.0.0.1:3320:3000 records:test
+          trap 'docker rm -f records-test' EXIT
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:3320/ -o /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3320/api/state)" = 403
 
